@@ -1,4 +1,6 @@
 [tools]
+# For Savant only
+java = "temurin-21"
 node = "22"
 
 [tasks.install]

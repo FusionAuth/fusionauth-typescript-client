@@ -32,17 +32,10 @@ jobs:
       - name: checkout
         uses: actions/checkout@v7
 
-      - name: setup java
-        uses: actions/setup-java@v5
-        with:
-          distribution: temurin
-          java-version: 21
-          java-package: jre
-
       - name: setup mise
         uses: jdx/mise-action@6be3c7ed4c21d4f76b208d351d95aac273ebb76d # v5.2.4
         with:
-          version: 2026.10.21
+          version: 2026.11.7
 
       - name: install dependencies
         run: mise run install
