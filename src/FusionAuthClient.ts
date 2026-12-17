@@ -12801,6 +12801,7 @@ export interface TenantResponse {
  */
 export interface TenantSCIMServerConfiguration extends Enableable {
   clientEntityTypeId?: UUID;
+  groupsRateLimit?: RateLimitedRequestConfiguration;
   schemas?: Record<string, any>;
   serverEntityTypeId?: UUID;
 }
