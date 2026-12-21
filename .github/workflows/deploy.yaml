@@ -15,7 +15,6 @@ on:
         options:
           - build    # build only
           - publish  # build & publish to npmjs
-          - release  # build & release to svn
         default: build
 
 permissions:
@@ -40,25 +39,13 @@ jobs:
       - name: install dependencies
         run: mise run install
 
-      - name: install savant
-        run: |
-          curl -O https://repository.savantbuild.org/org/savantbuild/savant-core/2.0.0/savant-2.0.0.tar.gz
-          tar xzvf savant-2.0.0.tar.gz
-          savant-2.0.0/bin/sb --version
-          SAVANT_PATH=$(realpath -s "./savant-2.0.0/bin")
-          echo "${SAVANT_PATH}" >> $GITHUB_PATH
-          mkdir -p ~/.savant/plugins
-          cat << EOF > ~/.savant/plugins/org.savantbuild.plugin.java.properties
-          21=${JAVA_HOME}
-          EOF
-
       - name: compile
-        run: sb compile
+        run: mise run build
 
       ### Everything below this line will only run on a workflow_dispatch
 
       - name: set aws credentials
-        if: inputs.command == 'release' || inputs.command == 'publish'
+        if: inputs.command == 'publish'
         uses: aws-actions/configure-aws-credentials@v4
         with:
           role-to-assume: arn:aws:iam::752443094709:role/gha-fusionauth-typescript-client
@@ -66,7 +53,7 @@ jobs:
           aws-region: us-west-2
 
       - name: get secret
-        if: inputs.command == 'release' || inputs.command == 'publish'
+        if: inputs.command == 'publish'
         run: |
           while IFS=$'\t' read -r key value; do
             echo "::add-mask::${value}"
@@ -78,14 +65,10 @@ jobs:
             --output text | \
             jq -r 'to_entries[] | [.key, .value] | @tsv')
 
-      - name: release to svn
-        if: inputs.command == 'release'
-        run: sb release
-
       - name: publish to npmjs
         if: inputs.command == 'publish'
         run: |
           npm install -g npm@latest
-          npm publish --provenance --access public
+          mise run publish
         env:
           NODE_AUTH_TOKEN: "sigstore" # npm uses OIDC when this is any non-empty string

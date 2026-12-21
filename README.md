@@ -23,7 +23,7 @@ Refer to the FusionAuth API documentation to for request and response formats.
 ## Development
 
 * Set up a fusionauth instance. (Not sure exactly how to configure, TBD.)
-* `sb test`
+* `mise run test`
 
 ## Questions and support
 

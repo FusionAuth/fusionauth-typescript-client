@@ -1,8 +1,31 @@
 [tools]
-# For Savant only
-java = "temurin-21"
 node = "22"
 
 [tasks.install]
 description="Installs dependencies"
 run = "npm ci"
+
+[tasks.clean]
+description = "Cleans build output"
+run = "rm -rf build"
+
+[tasks.build]
+description = "Builds the browser versions of the client"
+run = [
+  { task = "install" },
+  "npm run build-browser",
+  "npm run build-browser-min",
+]
+
+[tasks.test]
+description = "Runs the tests against a running FusionAuth instance"
+depends = ["build"]
+run = "npm run test-ci"
+
+[tasks.publish]
+description = "Builds the client and publishes it to npm"
+run = [
+  { task = "clean" },
+  { task = "build" },
+  "npm publish --access=public --provenance",
+]
