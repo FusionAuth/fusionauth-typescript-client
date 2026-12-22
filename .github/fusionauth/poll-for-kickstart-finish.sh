@@ -4,8 +4,20 @@
 
 cd $(dirname "$0")
 
+# Builds need to work on public GHA runners and non-public
+if docker compose version > /dev/null 2>&1; then
+  # Public GHA command
+  compose="docker compose"
+elif command -v docker-compose > /dev/null 2>&1; then
+  # mise command
+  compose="docker-compose"
+else
+  echo "Neither 'docker compose' nor 'docker-compose' is available"
+  exit 1
+fi
+
 isFusionAuthReady () {
-  docker-compose logs fusionauth 2>&1 | grep -Fq 'Completed [POST] request to [/api/user/registration/00000000-0000-0000-0000-000000000008]'
+  $compose logs fusionauth 2>&1 | grep -Fq 'Completed [POST] request to [/api/user/registration/00000000-0000-0000-0000-000000000008]'
 }
 
 max_retries=20
